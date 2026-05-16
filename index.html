@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIRUS PUBG Tournament</title>
+    <title>VIRus PUBG Tournament System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -56,6 +56,10 @@
             border-color: #f2a900;
             box-shadow: 0 0 0 3px rgba(242, 169, 0, .18);
         }
+        .field option {
+            background: #111;
+            color: #fff;
+        }
         .btn-primary {
             border-radius: .5rem;
             background: linear-gradient(135deg, #f2a900, #ffd166);
@@ -89,15 +93,20 @@
             background: rgba(0, 0, 0, .82);
             backdrop-filter: blur(10px);
         }
+        .tab-active {
+            background: linear-gradient(135deg, #f2a900, #ffd166);
+            color: #050505;
+            box-shadow: 0 0 28px rgba(242,169,0,.28);
+        }
     </style>
 </head>
 <body>
     <header class="sticky top-0 z-40 border-b border-neon/20 bg-black/80 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
-            <a href="#top" class="text-2xl font-black tracking-[.28em] neon-text">VIRUS</a>
+            <a href="#top" class="text-2xl font-black tracking-[.28em] neon-text">VIRus</a>
             <nav class="flex items-center gap-2">
-                <button id="registerBtn" class="btn-secondary">Register Team</button>
-                <button id="headerLoginBtn" class="btn-primary">Login</button>
+                <button id="registerBtn" class="btn-secondary">تسجيل فريق</button>
+                <button id="headerLoginBtn" class="btn-primary">تسجيل الدخول</button>
             </nav>
         </div>
     </header>
@@ -108,7 +117,7 @@
                 <div class="flex items-center justify-between border-b border-neon/20 px-5 py-4">
                     <div>
                         <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Live Stream</p>
-                        <h1 class="mt-1 text-2xl font-black md:text-4xl">PUBG Mobile Tournament</h1>
+                        <h1 class="mt-1 text-2xl font-black md:text-4xl">VIRus PUBG Tournament</h1>
                     </div>
                     <span class="rounded-full border border-red-400/40 bg-red-500/10 px-3 py-1 text-xs font-black text-red-300">LIVE</span>
                 </div>
@@ -122,8 +131,8 @@
                     </iframe>
                     <div id="livePlaceholder" class="absolute inset-0 flex items-center justify-center p-6 text-center">
                         <div>
-                            <p class="text-xl font-black text-gold">No live stream selected</p>
-                            <p class="mt-2 text-sm text-slate-400">The admin can add a YouTube match link from the dashboard.</p>
+                            <p class="text-xl font-black text-gold">لم يتم تحديد بث مباشر بعد</p>
+                            <p class="mt-2 text-sm text-slate-400">سيظهر بث YouTube هنا فور تحديثه من لوحة المدير.</p>
                         </div>
                     </div>
                 </div>
@@ -134,50 +143,90 @@
                     <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Countdown</p>
                     <div id="countdown" class="mt-4 text-4xl font-black neon-text">Loading...</div>
                     <p class="mt-4 text-sm leading-6 text-slate-300">
-                        Watch the live matches, follow the leaderboard, and register your squad before the tournament starts.
+                        نظام كأس : شاهد البث، تابع المواجهات، وراجع ترتيب اللاعبين بدون تسجيل دخول.
                     </p>
                 </div>
                 <div class="mt-8 grid grid-cols-3 gap-3 text-center">
                     <div class="rounded-lg border border-neon/20 bg-white/5 p-3">
                         <div id="statTeams" class="text-2xl font-black text-gold">0</div>
-                        <div class="text-xs text-slate-400">Teams</div>
+                        <div class="text-xs text-slate-400">فرق نشطة</div>
+                    </div>
+                    <div class="rounded-lg border border-neon/20 bg-white/5 p-3">
+                        <div id="statPlayers" class="text-2xl font-black text-gold">0</div>
+                        <div class="text-xs text-slate-400">لاعبين</div>
                     </div>
                     <div class="rounded-lg border border-neon/20 bg-white/5 p-3">
                         <div id="statKills" class="text-2xl font-black text-gold">0</div>
-                        <div class="text-xs text-slate-400">Kills</div>
-                    </div>
-                    <div class="rounded-lg border border-neon/20 bg-white/5 p-3">
-                        <div id="statPoints" class="text-2xl font-black text-gold">0</div>
-                        <div class="text-xs text-slate-400">Points</div>
+                        <div class="text-xs text-slate-400">قتلات</div>
                     </div>
                 </div>
             </aside>
         </section>
 
+        <section id="teamDashboardCard" class="glass mb-8 hidden rounded-xl p-5 shadow-neon">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Team Dashboard</p>
+                    <h2 id="teamDashboardName" class="text-2xl font-black">بيانات الفريق</h2>
+                </div>
+                <span id="teamEliminationStatus" class="rounded-full border border-neon/40 bg-neon/10 px-3 py-1 text-xs font-black text-gold">Active</span>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+                <div class="rounded-lg border border-neon/20 bg-white/5 p-4">
+                    <p class="text-xs font-bold text-slate-400">مباراتكم القادمة ضد</p>
+                    <div id="teamOpponent" class="mt-2 text-xl font-black text-gold">-</div>
+                </div>
+                <div class="rounded-lg border border-neon/20 bg-white/5 p-4">
+                    <p class="text-xs font-bold text-slate-400">توقيت المباراة</p>
+                    <div id="teamMatchTime" class="mt-2 text-xl font-black text-gold">-</div>
+                </div>
+                <div class="rounded-lg border border-neon/20 bg-white/5 p-4">
+                    <p class="text-xs font-bold text-slate-400">رقم الجولة</p>
+                    <div id="teamRoundNumber" class="mt-2 text-xl font-black text-gold">-</div>
+                </div>
+            </div>
+            <div class="mt-4 rounded-lg border border-neon/20 bg-white/5 p-4">
+                <p class="mb-3 text-sm font-black text-slate-300">الـ IDs الخاصة بلاعبي الخصم للروم</p>
+                <div id="opponentPlayersList" class="grid gap-2 md:grid-cols-4"></div>
+            </div>
+        </section>
+
         <section class="glass mb-8 rounded-xl p-5">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Leaderboard</p>
-                    <h2 class="text-2xl font-black">Active Teams Ranking</h2>
+                    <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Public Tournament Data</p>
+                    <h2 class="text-2xl font-black">المواجهات والإحصائيات</h2>
                 </div>
-                <button id="refreshLeaderboardBtn" class="btn-secondary">Refresh</button>
+                <button id="refreshPublicBtn" class="btn-secondary">تحديث البيانات</button>
             </div>
 
-            <div id="leaderboardLoading" class="hidden py-8 text-center text-gold">Loading leaderboard...</div>
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[760px] border-collapse text-left">
-                    <thead class="bg-neon/10 text-xs uppercase tracking-[.18em] text-gold">
-                        <tr>
-                            <th class="table-cell">Rank</th>
-                            <th class="table-cell">Team</th>
-                            <th class="table-cell">Points</th>
-                            <th class="table-cell">Kills</th>
-                            <th class="table-cell">Deaths</th>
-                            <th class="table-cell">K/D</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderboardBody" class="text-sm"></tbody>
-                </table>
+            <div class="mb-5 flex flex-wrap gap-2">
+                <button id="bracketTabBtn" class="btn-primary tab-active" type="button">شجرة مواجهات البطولة</button>
+                <button id="playersTabBtn" class="btn-secondary" type="button">إحصائيات اللاعبين والإقصائيات</button>
+            </div>
+
+            <div id="publicLoading" class="hidden py-8 text-center text-gold">جاري تحميل بيانات البطولة...</div>
+
+            <div id="bracketTab">
+                <div id="bracketRounds" class="grid gap-5"></div>
+            </div>
+
+            <div id="playersTab" class="hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[760px] border-collapse text-right">
+                        <thead class="bg-neon/10 text-xs uppercase tracking-[.18em] text-gold">
+                            <tr>
+                                <th class="table-cell">الترتيب</th>
+                                <th class="table-cell">اسم اللاعب</th>
+                                <th class="table-cell">الفريق</th>
+                                <th class="table-cell">المباريات</th>
+                                <th class="table-cell">القتلات</th>
+                                <th class="table-cell">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playersStatsBody" class="text-sm"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -185,11 +234,11 @@
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-xs font-black uppercase tracking-[.3em] text-gold">Admin Dashboard</p>
-                    <h2 class="text-2xl font-black">Tournament Control Center</h2>
+                    <h2 class="text-2xl font-black">لوحة تحكم نظام الكأس</h2>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button id="adminRefreshBtn" class="btn-secondary">Refresh Teams</button>
-                    <button id="adminLogoutBtn" class="btn-secondary">Logout Admin</button>
+                    <button id="adminRefreshBtn" class="btn-secondary">تحديث لوحة المدير</button>
+                    <button id="adminLogoutBtn" class="btn-secondary">خروج المدير</button>
                 </div>
             </div>
 
@@ -197,24 +246,70 @@
 
             <div class="mb-6 grid gap-3 md:grid-cols-[1fr_auto]">
                 <div>
-                    <label for="videoInput" class="mb-2 block text-sm font-bold text-slate-300">YouTube live URL or video ID</label>
+                    <label for="videoInput" class="mb-2 block text-sm font-bold text-slate-300">رابط بث YouTube أو Video ID</label>
                     <input id="videoInput" class="field" type="text" placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
                 </div>
                 <div class="flex items-end">
-                    <button id="updateVideoBtn" class="btn-primary w-full md:w-auto">Update Stream</button>
+                    <button id="updateVideoBtn" class="btn-primary w-full md:w-auto">تحديث البث</button>
                 </div>
             </div>
 
+            <div class="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto]">
+                <div>
+                    <label for="roundMatchTime" class="mb-2 block text-sm font-bold text-slate-300">توقيت مباريات الجولة</label>
+                    <input id="roundMatchTime" class="field" type="text" placeholder="مثال: الجمعة 9:00 مساءً">
+                </div>
+                <div class="flex items-end">
+                    <button id="generateRound1Btn" class="btn-primary w-full md:w-auto">توليد Round 1 عشوائياً</button>
+                </div>
+                <div class="flex items-end">
+                    <button id="generateNextRoundBtn" class="btn-secondary w-full md:w-auto">توليد الجولة التالية</button>
+                </div>
+            </div>
+
+            <div class="mb-8 rounded-xl border border-neon/20 bg-white/5 p-4">
+                <h3 class="mb-4 text-xl font-black text-gold">تحديث إحصائيات لاعب وحسم نتيجة الجولة</h3>
+                <div class="grid gap-3 md:grid-cols-5">
+                    <div>
+                        <label for="playerStatsTeam" class="mb-2 block text-sm font-bold text-slate-300">الفريق</label>
+                        <select id="playerStatsTeam" class="field"></select>
+                    </div>
+                    <div>
+                        <label for="playerStatsName" class="mb-2 block text-sm font-bold text-slate-300">اللاعب</label>
+                        <select id="playerStatsName" class="field"></select>
+                    </div>
+                    <div>
+                        <label for="playerStatsKills" class="mb-2 block text-sm font-bold text-slate-300">القتلات</label>
+                        <input id="playerStatsKills" class="field" type="number" min="0" value="0">
+                    </div>
+                    <div>
+                        <label for="playerStatsMatches" class="mb-2 block text-sm font-bold text-slate-300">المباريات</label>
+                        <input id="playerStatsMatches" class="field" type="number" min="0" value="0">
+                    </div>
+                    <div>
+                        <label for="teamRoundResult" class="mb-2 block text-sm font-bold text-slate-300">نتيجة الفريق</label>
+                        <select id="teamRoundResult" class="field">
+                            <option value="">تحديث اللاعب فقط</option>
+                            <option value="won">فاز وتأهل</option>
+                            <option value="lost">خسر وتم إقصاؤه</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="updatePlayerStatsBtn" class="btn-primary mt-4">حفظ إحصائيات اللاعب</button>
+            </div>
+
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[960px] border-collapse text-left">
+                <table class="w-full min-w-[1060px] border-collapse text-right">
                     <thead class="bg-neon/10 text-xs uppercase tracking-[.18em] text-gold">
                         <tr>
-                            <th class="table-cell">Team</th>
-                            <th class="table-cell">Status</th>
-                            <th class="table-cell">Points</th>
-                            <th class="table-cell">Kills</th>
-                            <th class="table-cell">Deaths</th>
-                            <th class="table-cell">Actions</th>
+                            <th class="table-cell">الفريق</th>
+                            <th class="table-cell">الحالة</th>
+                            <th class="table-cell">مقصى؟</th>
+                            <th class="table-cell">الخصم</th>
+                            <th class="table-cell">النقاط</th>
+                            <th class="table-cell">القتلات</th>
+                            <th class="table-cell">الوفيات</th>
+                            <th class="table-cell">التحكم</th>
                         </tr>
                     </thead>
                     <tbody id="adminTeamsBody" class="text-sm"></tbody>
@@ -226,38 +321,38 @@
     <div id="registrationModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
         <div class="glass w-full max-w-2xl rounded-xl p-6 shadow-neon">
             <div class="mb-5 flex items-center justify-between gap-3">
-                <h2 class="text-2xl font-black neon-text">Register Your Team</h2>
+                <h2 class="text-2xl font-black neon-text">تسجيل فريق جديد</h2>
                 <button id="closeModal" class="text-3xl font-black text-gold" type="button" aria-label="Close registration modal">&times;</button>
             </div>
 
             <form id="registrationForm" class="grid gap-4" autocomplete="off">
                 <div>
-                    <label for="teamName" class="mb-2 block text-sm font-bold text-slate-300">Team name</label>
+                    <label for="teamName" class="mb-2 block text-sm font-bold text-slate-300">اسم الفريق</label>
                     <input id="teamName" name="teamName" class="field" type="text" required>
                 </div>
                 <div class="grid gap-4 md:grid-cols-2">
                     <div>
-                        <label for="captainPhone" class="mb-2 block text-sm font-bold text-slate-300">Captain phone</label>
+                        <label for="captainPhone" class="mb-2 block text-sm font-bold text-slate-300">هاتف الكابتن</label>
                         <input id="captainPhone" name="captainPhone" class="field" type="tel" required>
                     </div>
                     <div>
-                        <label for="password" class="mb-2 block text-sm font-bold text-slate-300">Team password</label>
+                        <label for="password" class="mb-2 block text-sm font-bold text-slate-300">كلمة مرور الفريق</label>
                         <input id="password" name="password" class="field" type="password" minlength="4" required>
                     </div>
                 </div>
                 <div class="grid gap-4 md:grid-cols-2">
-                    <input id="player1" name="player1" class="field" type="text" placeholder="Player 1 PUBG ID" required>
-                    <input id="player2" name="player2" class="field" type="text" placeholder="Player 2 PUBG ID" required>
-                    <input id="player3" name="player3" class="field" type="text" placeholder="Player 3 PUBG ID" required>
-                    <input id="player4" name="player4" class="field" type="text" placeholder="Player 4 PUBG ID" required>
+                    <input id="player1" name="player1" class="field" type="text" placeholder="PUBG ID اللاعب 1" required>
+                    <input id="player2" name="player2" class="field" type="text" placeholder="PUBG ID اللاعب 2" required>
+                    <input id="player3" name="player3" class="field" type="text" placeholder="PUBG ID اللاعب 3" required>
+                    <input id="player4" name="player4" class="field" type="text" placeholder="PUBG ID اللاعب 4" required>
                 </div>
 
                 <div id="registrationAlert" class="hidden rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-200"></div>
                 <div id="registrationSuccess" class="hidden rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-200"></div>
 
                 <div class="grid gap-3 md:grid-cols-2">
-                    <button class="btn-primary" type="submit">Submit Registration</button>
-                    <button id="cancelRegistrationBtn" class="btn-secondary" type="button">Cancel</button>
+                    <button class="btn-primary" type="submit">إرسال التسجيل</button>
+                    <button id="cancelRegistrationBtn" class="btn-secondary" type="button">إلغاء</button>
                 </div>
             </form>
         </div>
@@ -266,22 +361,22 @@
     <div id="loginModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
         <div class="glass w-full max-w-md rounded-xl p-6 shadow-neon">
             <div class="mb-5 flex items-center justify-between gap-3">
-                <h2 class="text-2xl font-black neon-text">Login</h2>
+                <h2 class="text-2xl font-black neon-text">تسجيل الدخول</h2>
                 <button id="closeLogin" class="text-3xl font-black text-gold" type="button" aria-label="Close login modal">&times;</button>
             </div>
 
             <form id="loginForm" class="grid gap-4" autocomplete="off">
                 <div>
-                    <label for="loginUsername" class="mb-2 block text-sm font-bold text-slate-300">Username or team name</label>
+                    <label for="loginUsername" class="mb-2 block text-sm font-bold text-slate-300">اسم الفريق أو المدير</label>
                     <input id="loginUsername" name="loginUsername" class="field" type="text" placeholder="admin" required>
                 </div>
                 <div>
-                    <label for="loginPassword" class="mb-2 block text-sm font-bold text-slate-300">Password</label>
+                    <label for="loginPassword" class="mb-2 block text-sm font-bold text-slate-300">كلمة المرور</label>
                     <input id="loginPassword" name="loginPassword" class="field" type="password" required>
                 </div>
 
                 <div id="loginAlert" class="hidden rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-200"></div>
-                <button class="btn-primary" type="submit">Login</button>
+                <button class="btn-primary" type="submit">دخول</button>
             </form>
         </div>
     </div>
